@@ -7,7 +7,7 @@ import type { CSSProperties } from 'react';
 import { AnimatePresence, LazyMotion, domAnimation, m } from 'framer-motion';
 import { AlertTriangleIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/components/Icons';
 import { Glyph } from '@/components/Glyph';
-import { LRUCache } from 'lru-cache';
+import { LruMap } from '@/lib/lruMap';
 import { useVoiceRecognition } from '@/lib/useVoiceRecognition';
 // Settings is a large dialog that most visits never open: its code loads on first use (or when
 // the browser is idle, see below) instead of delaying the first picture.
@@ -99,7 +99,7 @@ type ChipRequest = { kind: 'ask'; ask: ChipAsk } | { kind: 'elaborate'; ask: Chi
 
 /** After detail is added to a caption, every cached copy of the old caption gives the new one. */
 const replaceCachedAnswer = (
-  cache: LRUCache<string, Answer>,
+  cache: LruMap<string, Answer>,
   lastFingerprint: { current: { hash: string; answer: Answer } | null },
   old: Answer,
   next: Answer
@@ -115,7 +115,7 @@ export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const captionCacheRef = useRef<LRUCache<string, Answer>>(new LRUCache<string, Answer>({ max: CACHE_MAX_ENTRIES }));
+  const captionCacheRef = useRef<LruMap<string, Answer>>(new LruMap<string, Answer>(CACHE_MAX_ENTRIES));
   const lastFingerprintRef = useRef<{ hash: string; answer: Answer } | null>(null);
   /** The answer on the current caption card, for the "add detail" chip action. */
   const lastAnswerRef = useRef<Answer | null>(null);
