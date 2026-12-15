@@ -142,6 +142,7 @@ export default function Home() {
   const runnerRef = useRef<SequentialRunner | null>(null);
   const runCaptureRef = useRef<() => Promise<RunResult>>(async () => undefined);
   const isResizingRef = useRef(false);
+  const appShellRef = useRef<HTMLDivElement>(null);
   // Detected after mount: evaluating `window` during render makes the server HTML differ
   // from the client's first render, which React reports as a hydration mismatch.
   const [hasSpeechRecognitionSupport, setHasSpeechRecognitionSupport] = useState(false);
@@ -902,6 +903,7 @@ export default function Home() {
     const handleMouseUp = () => {
       if (isResizingRef.current) {
         isResizingRef.current = false;
+        appShellRef.current?.classList.remove('is-resizing');
       }
     };
 
@@ -1107,6 +1109,7 @@ export default function Home() {
     <LazyMotion features={domAnimation} strict>
     <ActivityBar />
     <div
+      ref={appShellRef}
       className={`app-shell view-${viewMode} ${isPanelHidden ? 'sidebar-collapsed fullscreen-camera' : ''}`}
       style={
         {
@@ -1273,9 +1276,6 @@ export default function Home() {
               aria-label={isLocked ? 'Unlock prompt' : 'Lock prompt'}
               aria-pressed={isLocked}
               disabled={!permissionsGranted || (!cameraEnabled && !isLocked)}
-              style={isLocked ? {
-                background: 'linear-gradient(135deg, #28a745, #20c997)'
-              } : undefined}
             >
               <Glyph name="lock" />
             </button>
@@ -1328,7 +1328,14 @@ export default function Home() {
         aria-hidden={isPanelHidden}
       >
         {!isPanelHidden && viewMode !== 'insights' && (
-          <div className="sidebar-resizer" onMouseDown={() => (isResizingRef.current = true)} />
+          <div
+            className="sidebar-resizer"
+            onMouseDown={(event) => {
+              event.preventDefault();
+              isResizingRef.current = true;
+              appShellRef.current?.classList.add('is-resizing');
+            }}
+          />
         )}
         <div className="sidebar-header">
           <h3>{viewMode === 'insights' ? 'History & context' : 'Prompt History'}</h3>
