@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import type { CSSProperties } from 'react';
 import { AnimatePresence, LazyMotion, domAnimation, m } from 'framer-motion';
@@ -8,7 +9,10 @@ import { AlertTriangleIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from 
 import { Glyph } from '@/components/Glyph';
 import { LRUCache } from 'lru-cache';
 import { useVoiceRecognition } from '@/lib/useVoiceRecognition';
-import SettingsModal from '@/components/SettingsModal';
+// Settings is a large dialog that most visits never open: its code loads on first use (or when
+// the browser is idle, see below) instead of delaying the first picture.
+const loadSettingsModal = () => import('@/components/SettingsModal');
+const SettingsModal = dynamic(loadSettingsModal, { ssr: false });
 import { LiveCaptionCard, PinGroup, SidebarGroup } from '@/components/CaptionHistory';
 import { addMatch, commonTerms, loadPins, matchPins, pinContextDocs, pinKey, pinTitle, removePin, replacePinText, savePins, togglePin } from '@/lib/pins';
 import type { Pin, PinMatch } from '@/lib/pins';
@@ -155,6 +159,19 @@ export default function Home() {
   const [isVoiceActive, setIsVoiceActive] = useState(false);
   const [isPausedForGeneration, setIsPausedForGeneration] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  /** Settings stays mounted after its first opening, so it keeps its tab like before. */
+  const [settingsMounted, setSettingsMounted] = useState(false);
+  const openSettings = useCallback(() => {
+    setSettingsMounted(true);
+    setIsSettingsOpen(true);
+  }, []);
+  // Fetch the Settings code once the page is idle, so the first opening has no wait.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2000));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const id = idle(() => void loadSettingsModal());
+    return () => cancel(id);
+  }, []);
   const [permissionsGranted, setPermissionsGranted] = useState(false);
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [isCameraLive, setIsCameraLive] = useState(false);
@@ -1200,7 +1217,7 @@ export default function Home() {
 
         <div id="chat-container" className="footer-glass">
           <div id="options-div" className="footer-group" role="group" aria-label="Settings">
-            <button className="action-btn settings-btn" onClick={() => setIsSettingsOpen(true)} title="Settings" aria-label="Settings" data-tour="settings">
+            <button className="action-btn settings-btn" onClick={openSettings} title="Settings" aria-label="Settings" data-tour="settings">
               <Glyph name="cog" />
             </button>
           </div>
@@ -1353,40 +1370,42 @@ export default function Home() {
         </div>
       </aside>
 
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        language={language}
-        onLanguageChange={changeLanguage}
-        fontScale={fontScale}
-        onFontScaleChange={applyFontScale}
-        useSceneContext={useSceneContext}
-        onUseSceneContextChange={setUseSceneContext}
-        chipAction={chipAction}
-        onChipActionChange={setChipAction}
-        lockIntervalSeconds={lockIntervalSeconds}
-        onLockIntervalChange={changeLockInterval}
-        defaultPrompt={defaultPrompt}
-        onDefaultPromptChange={changeDefaultPrompt}
-        voiceInput={voiceInput}
-        onVoiceInputChange={changeVoiceInput}
-        voiceSupported={hasSpeechRecognitionSupport}
-        readingSeconds={readingSeconds}
-        onReadingSecondsChange={setReadingSeconds}
-        cameraEnabled={cameraEnabled}
-        onCameraEnabledChange={(on) => void changeCameraEnabled(on)}
-        cameras={cameras}
-        cameraDeviceId={cameraDeviceId}
-        onCameraDeviceChange={changeCameraDevice}
-        cameraMirror={cameraMirror}
-        onCameraMirrorChange={setCameraMirror}
-        cameraRotation={cameraRotation}
-        onCameraRotationChange={setCameraRotation}
-        viewMode={viewMode}
-        onViewModeChange={changeViewMode}
-        showTextControls={showTextControls}
-        onShowTextControlsChange={setShowTextControls}
-      />
+      {settingsMounted && (
+        <SettingsModal
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          language={language}
+          onLanguageChange={changeLanguage}
+          fontScale={fontScale}
+          onFontScaleChange={applyFontScale}
+          useSceneContext={useSceneContext}
+          onUseSceneContextChange={setUseSceneContext}
+          chipAction={chipAction}
+          onChipActionChange={setChipAction}
+          lockIntervalSeconds={lockIntervalSeconds}
+          onLockIntervalChange={changeLockInterval}
+          defaultPrompt={defaultPrompt}
+          onDefaultPromptChange={changeDefaultPrompt}
+          voiceInput={voiceInput}
+          onVoiceInputChange={changeVoiceInput}
+          voiceSupported={hasSpeechRecognitionSupport}
+          readingSeconds={readingSeconds}
+          onReadingSecondsChange={setReadingSeconds}
+          cameraEnabled={cameraEnabled}
+          onCameraEnabledChange={(on) => void changeCameraEnabled(on)}
+          cameras={cameras}
+          cameraDeviceId={cameraDeviceId}
+          onCameraDeviceChange={changeCameraDevice}
+          cameraMirror={cameraMirror}
+          onCameraMirrorChange={setCameraMirror}
+          cameraRotation={cameraRotation}
+          onCameraRotationChange={setCameraRotation}
+          viewMode={viewMode}
+          onViewModeChange={changeViewMode}
+          showTextControls={showTextControls}
+          onShowTextControlsChange={setShowTextControls}
+        />
+      )}
 
 
       
