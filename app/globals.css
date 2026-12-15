@@ -18,6 +18,31 @@
   }
 }
 
+/* Inline SVG icons (components/Glyph.tsx). 1em square, so font-size rules size them. */
+.glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-style: normal;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+.glyph svg {
+  display: block;
+}
+
+.glyph-spin svg {
+  animation: glyph-spin 0.9s linear infinite;
+}
+
+@keyframes glyph-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 body {
   font-family: var(--font-inter), 'Inter', sans-serif;
   margin: 0;
@@ -2208,6 +2233,13 @@ mark.prompt-object {
 
 .pin-button.is-pinned i {
   transform: none;
+}
+
+/* A pin is drawn filled wherever it means "pinned", outlined on the button that pins. */
+.pin-button.is-pinned svg,
+.pin-tag svg,
+.pin-icon svg {
+  fill: currentColor;
 }
 
 .pin-button:focus-visible {

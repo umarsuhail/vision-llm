@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Glyph } from '@/components/Glyph';
+import type { GlyphName } from '@/components/Glyph';
 import { BUILT_IN_DEFAULT_PROMPT, CAMERA_ROTATIONS, LOCK_INTERVAL_CHOICES, MAX_DEFAULT_PROMPT_LENGTH, READING_AUTO, READING_TIME_CHOICES, formatReadingTime, formatWait } from '@/lib/settings';
 import { PROMPT_PRESETS } from '@/lib/promptPresets';
 import type { CameraRotation, ChipAction, ViewMode } from '@/lib/settings';
@@ -45,38 +47,38 @@ interface SettingsModalProps {
   onShowTextControlsChange: (value: boolean) => void;
 }
 
-const VIEW_OPTIONS: Array<{ value: ViewMode; title: string; short: string; icon: string; description: string }> = [
-  { value: 'standard', title: 'Standard', short: 'Standard', icon: 'fa-table-columns', description: 'Camera with your prompts and answers on the side.' },
-  { value: 'camera', title: 'Camera only', short: 'Camera', icon: 'fa-expand', description: 'Full-screen camera. History is hidden.' },
+const VIEW_OPTIONS: Array<{ value: ViewMode; title: string; short: string; icon: GlyphName; description: string }> = [
+  { value: 'standard', title: 'Standard', short: 'Standard', icon: 'table-columns', description: 'Camera with your prompts and answers on the side.' },
+  { value: 'camera', title: 'Camera only', short: 'Camera', icon: 'expand', description: 'Full-screen camera. History is hidden.' },
   {
     value: 'insights',
     title: 'History & context',
     short: 'History',
-    icon: 'fa-clock-rotate-left',
+    icon: 'clock-rotate-left',
     description: 'A wide panel with every answer and how it was made, including earlier captions used.'
   }
 ];
 
-const CHIP_OPTIONS: Array<{ value: ChipAction; title: string; short: string; icon: string; description: string }> = [
+const CHIP_OPTIONS: Array<{ value: ChipAction; title: string; short: string; icon: GlyphName; description: string }> = [
   {
     value: 'highlight',
     title: 'Highlight it',
     short: 'Highlight',
-    icon: 'fa-highlighter',
+    icon: 'highlighter',
     description: 'Marks where the current caption mentions the object. Nothing is sent to the model.'
   },
   {
     value: 'ask',
     title: 'Ask about it',
     short: 'Ask',
-    icon: 'fa-circle-question',
+    icon: 'circle-question',
     description: 'Takes a new picture and asks about that object. The answer is added as a new caption.'
   },
   {
     value: 'elaborate',
     title: 'Add detail to the caption',
     short: 'Add detail',
-    icon: 'fa-plus',
+    icon: 'plus',
     description: 'Looks at the same picture again and adds a section about that object under the caption. The caption itself is kept, so it never gets shorter.'
   }
 ];
@@ -111,7 +113,7 @@ function SettingsCard({
   wide = false,
   children
 }: {
-  icon: string;
+  icon: GlyphName;
   title: string;
   summary: string;
   tone: CardTone;
@@ -123,7 +125,7 @@ function SettingsCard({
     <section className={`settings-card tone-${tone}${wide ? ' wide' : ''}`} aria-labelledby={id}>
       <header className="settings-card-head">
         <span className="settings-card-icon" aria-hidden="true">
-          <i className={`fa-solid ${icon}`} />
+          <Glyph name={icon} />
         </span>
         <div className="settings-card-titles">
           <h3 id={id} className="settings-card-title">
@@ -142,7 +144,7 @@ function Hint({ children }: { children: ReactNode }) {
   return (
     <details className="setting-more">
       <summary>
-        <i className="fa-solid fa-circle-info" aria-hidden="true" /> More about this
+        <Glyph name="circle-info" /> More about this
       </summary>
       <p>{children}</p>
     </details>
@@ -232,16 +234,16 @@ function DefaultPromptField({ value, onCommit }: { value: string; onCommit: (pro
   );
 }
 
-const SCREEN_GUIDE: Array<{ icon: string; name: string; what: string }> = [
-  { icon: 'fa-video', name: 'Camera view', what: 'The live picture. One still picture is taken from it each time you ask.' },
-  { icon: 'fa-text-height', name: 'A− / A+ (top)', what: 'Text size. Can be hidden in Settings → Layout.' },
-  { icon: 'fa-keyboard', name: 'Prompt box', what: 'Type a question. Left empty, the default prompt from Settings → Answers is used.' },
-  { icon: 'fa-paper-plane', name: 'Send', what: 'Takes one picture now and asks.' },
-  { icon: 'fa-lock', name: 'Lock', what: 'Keeps asking with the same prompt: whenever the scene changes, or at the wait set in Settings → Lock mode.' },
-  { icon: 'fa-pause', name: 'Pause / Resume', what: 'Stops pictures and listening until pressed again. The Space bar does the same.' },
-  { icon: 'fa-gear', name: 'Settings', what: 'The gear opens this page.' },
+const SCREEN_GUIDE: Array<{ icon: GlyphName; name: string; what: string }> = [
+  { icon: 'video', name: 'Camera view', what: 'The live picture. One still picture is taken from it each time you ask.' },
+  { icon: 'text-height', name: 'A− / A+ (top)', what: 'Text size. Can be hidden in Settings → Layout.' },
+  { icon: 'keyboard', name: 'Prompt box', what: 'Type a question. Left empty, the default prompt from Settings → Answers is used.' },
+  { icon: 'paper-plane', name: 'Send', what: 'Takes one picture now and asks.' },
+  { icon: 'lock', name: 'Lock', what: 'Keeps asking with the same prompt: whenever the scene changes, or at the wait set in Settings → Lock mode.' },
+  { icon: 'pause', name: 'Pause / Resume', what: 'Stops pictures and listening until pressed again. The Space bar does the same.' },
+  { icon: 'gear', name: 'Settings', what: 'The gear opens this page.' },
   {
-    icon: 'fa-list',
+    icon: 'list',
     name: 'Right panel',
     what: 'The top card is the current answer with object chips. Below it: pinned answers, then older answers grouped by prompt.'
   }
@@ -262,7 +264,7 @@ function HowTo() {
             {SCREEN_GUIDE.map((item) => (
               <div key={item.name} className="screen-guide-row">
                 <dt>
-                  <i className={`fa-solid ${item.icon}`} aria-hidden="true" /> {item.name}
+                  <Glyph name={item.icon} /> {item.name}
                 </dt>
                 <dd>{item.what}</dd>
               </div>
@@ -388,7 +390,7 @@ export default function SettingsModal({
         <div className="modal-header settings-header">
           <div className="settings-heading">
             <span className="settings-heading-icon" aria-hidden="true">
-              <i className="fa-solid fa-gear" />
+              <Glyph name="gear" />
             </span>
             <div>
               <h2 id="settings-title">Settings</h2>
@@ -403,7 +405,7 @@ export default function SettingsModal({
               className={`settings-tab ${tab === 'settings' ? 'active' : ''}`}
               onClick={() => setTab('settings')}
             >
-              <i className="fa-solid fa-sliders" aria-hidden="true" /> Settings
+              <Glyph name="sliders" /> Settings
             </button>
             <button
               type="button"
@@ -412,7 +414,7 @@ export default function SettingsModal({
               className={`settings-tab ${tab === 'howto' ? 'active' : ''}`}
               onClick={() => setTab('howto')}
             >
-              <i className="fa-solid fa-circle-question" aria-hidden="true" /> How to
+              <Glyph name="circle-question" /> How to
             </button>
           </div>
           <button className="close-btn" onClick={onClose} aria-label="Close settings" title="Close (Esc)">
@@ -425,7 +427,7 @@ export default function SettingsModal({
             <HowTo />
           ) : (
             <div className="settings-cards">
-              <SettingsCard icon="fa-table-columns" title="Layout" summary={layoutSummary} tone="sky">
+              <SettingsCard icon="table-columns" title="Layout" summary={layoutSummary} tone="sky">
                 <div className="setting-item">
                   <span className="setting-item-label" id="viewLabel">
                     View
@@ -441,7 +443,7 @@ export default function SettingsModal({
                         className={`segmented-option ${viewMode === option.value ? 'active' : ''}`}
                         onClick={() => onViewModeChange(option.value)}
                       >
-                        <i className={`fa-solid ${option.icon}`} aria-hidden="true" />
+                        <Glyph name={option.icon} />
                         <span>{option.short}</span>
                       </button>
                     ))}
@@ -489,7 +491,7 @@ export default function SettingsModal({
                 />
               </SettingsCard>
 
-              <SettingsCard icon="fa-camera" title="Camera" summary={cameraSummary} tone={cameraEnabled ? 'green' : 'muted'}>
+              <SettingsCard icon="camera" title="Camera" summary={cameraSummary} tone={cameraEnabled ? 'green' : 'muted'}>
                 <Switch
                   label="Camera"
                   description={cameraEnabled ? 'On.' : 'Off: nothing is captured or sent.'}
@@ -545,7 +547,7 @@ export default function SettingsModal({
                 </div>
               </SettingsCard>
 
-              <SettingsCard icon="fa-lock" title="Lock mode" summary={lockSummary} tone="amber">
+              <SettingsCard icon="lock" title="Lock mode" summary={lockSummary} tone="amber">
                 <div className="setting-item">
                   <span className="setting-item-label" id="lockIntervalLabel">
                     Next picture
@@ -600,7 +602,7 @@ export default function SettingsModal({
                 )}
               </SettingsCard>
 
-              <SettingsCard icon="fa-comment-dots" title="Answers" summary={answersSummary} tone="violet" wide>
+              <SettingsCard icon="comment-dots" title="Answers" summary={answersSummary} tone="violet" wide>
                 <div className="settings-card-columns">
                   <DefaultPromptField key={defaultPrompt} value={defaultPrompt} onCommit={onDefaultPromptChange} />
                   <div className="settings-card-stack">
@@ -619,7 +621,7 @@ export default function SettingsModal({
                             className={`segmented-option ${chipAction === option.value ? 'active' : ''}`}
                             onClick={() => onChipActionChange(option.value)}
                           >
-                            <i className={`fa-solid ${option.icon}`} aria-hidden="true" />
+                            <Glyph name={option.icon} />
                             <span>{option.short}</span>
                           </button>
                         ))}
@@ -636,7 +638,7 @@ export default function SettingsModal({
                 </div>
               </SettingsCard>
 
-              <SettingsCard icon="fa-microphone" title="Voice" summary={voiceSummary} tone={voiceInput && voiceSupported ? 'green' : 'muted'}>
+              <SettingsCard icon="microphone" title="Voice" summary={voiceSummary} tone={voiceInput && voiceSupported ? 'green' : 'muted'}>
                 <Switch
                   label="Voice input"
                   description={voiceSupported ? 'Speak your prompt instead of typing it.' : 'This browser has no speech recognition.'}

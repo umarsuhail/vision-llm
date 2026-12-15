@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import type { CSSProperties } from 'react';
 import { AnimatePresence, LazyMotion, domAnimation, m } from 'framer-motion';
 import { AlertTriangleIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/components/Icons';
+import { Glyph } from '@/components/Glyph';
 import { LRUCache } from 'lru-cache';
 import { useVoiceRecognition } from '@/lib/useVoiceRecognition';
 import SettingsModal from '@/components/SettingsModal';
@@ -1200,7 +1201,7 @@ export default function Home() {
         <div id="chat-container" className="footer-glass">
           <div id="options-div" className="footer-group" role="group" aria-label="Settings">
             <button className="action-btn settings-btn" onClick={() => setIsSettingsOpen(true)} title="Settings" aria-label="Settings" data-tour="settings">
-              <i className="fa-solid fa-cog" aria-hidden="true"></i>
+              <Glyph name="cog" />
             </button>
           </div>
           <span className="footer-divider" aria-hidden="true" />
@@ -1212,7 +1213,7 @@ export default function Home() {
             aria-pressed={isPaused}
             aria-keyshortcuts="Space"
           >
-            <i className={`fa-solid ${isPaused ? 'fa-play' : 'fa-pause'}`} aria-hidden="true"></i>
+            <Glyph name={isPaused ? 'play' : 'pause'} />
             <span className="pause-label">{isPaused ? 'Resume' : 'Pause'}</span>
             <kbd className="pause-key" aria-hidden="true">Space</kbd>
           </button>
@@ -1237,11 +1238,11 @@ export default function Home() {
               disabled={!permissionsGranted || isLocked || isPaused || !hasSpeechRecognitionSupport}
             >
               {isPausedForGeneration ? (
-                <i className="fa-solid fa-circle-notch fa-spin"></i>
+                <Glyph name="circle-notch" spin />
               ) : isVoiceActive ? (
-                <i className="fa-solid fa-microphone"></i>
+                <Glyph name="microphone" />
               ) : (
-                <i className="fa-solid fa-microphone-slash"></i>
+                <Glyph name="microphone-slash" />
               )}
             </button> */}
           </div>
@@ -1259,7 +1260,7 @@ export default function Home() {
                 background: 'linear-gradient(135deg, #28a745, #20c997)'
               } : undefined}
             >
-              <i className="fa-solid fa-lock"></i>
+              <Glyph name="lock" />
             </button>
             <button
               className="action-btn send-btn"
@@ -1269,7 +1270,7 @@ export default function Home() {
               title={cameraEnabled ? 'Send' : 'The camera is off'}
               aria-label="Send"
             >
-              <i className="fa-solid fa-paper-plane"></i>
+              <Glyph name="paper-plane" />
             </button>
           </div>
         </div>

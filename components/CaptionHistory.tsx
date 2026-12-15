@@ -2,6 +2,8 @@
 
 import { Fragment, memo, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
+import { Glyph } from '@/components/Glyph';
+import type { GlyphName } from '@/components/Glyph';
 import { AnimatePresence, m } from 'framer-motion';
 import holdableObjects from '@/lib/holdableObjects';
 import type { CaptionHistoryGroup, CaptionHistoryItem } from '@/lib/captionHistory';
@@ -54,11 +56,11 @@ const emphasisRegex = (highlight: string | null): RegExp | null => {
   return new RegExp(`(${terms.map((term) => `(?:${termRegex(term).source})`).join('|')})`, 'gi');
 };
 
-const PROMPT_ICON: Record<PromptTitle['kind'], string> = {
-  object: 'fa-magnifying-glass',
-  focus: 'fa-crosshairs',
-  preset: 'fa-tag',
-  custom: 'fa-pen'
+const PROMPT_ICON: Record<PromptTitle['kind'], GlyphName> = {
+  object: 'magnifying-glass',
+  focus: 'crosshairs',
+  preset: 'tag',
+  custom: 'pen'
 };
 
 /**
@@ -71,7 +73,7 @@ export function PromptHeading({ prompt, compact = false }: { prompt: string; com
   const showFull = !compact && (title.kind === 'focus' || title.kind === 'preset' || title.label !== prompt.trim());
   return (
     <span className={`prompt-heading kind-${title.kind}`} title={prompt}>
-      <i className={`fa-solid ${PROMPT_ICON[title.kind]} prompt-kind-icon`} aria-hidden="true"></i>
+      <Glyph name={PROMPT_ICON[title.kind]} className="prompt-kind-icon" />
       <span className="prompt-heading-text">
         <span className="prompt-title">
           {title.lead && <span className="prompt-lead">{title.lead} </span>}
@@ -87,9 +89,9 @@ const CHIP_HINT: Record<Exclude<ChipAction, 'highlight'>, string> = {
   ask: 'Tap to ask the camera about:',
   elaborate: 'Tap to add detail about:'
 };
-const CHIP_ICON: Record<Exclude<ChipAction, 'highlight'>, string> = {
-  ask: 'fa-magnifying-glass',
-  elaborate: 'fa-plus'
+const CHIP_ICON: Record<Exclude<ChipAction, 'highlight'>, GlyphName> = {
+  ask: 'magnifying-glass',
+  elaborate: 'plus'
 };
 const chipTitle = (action: Exclude<ChipAction, 'highlight'>, label: string) =>
   action === 'ask' ? `Ask the camera about the ${label}` : `Add detail about the ${label} under this caption`;
@@ -198,7 +200,7 @@ export const CaptionView = memo(function CaptionView({
             >
               {showInitial ? 'Hide initial' : 'Show initial'}
               <span className={`initial-toggle-chevron ${showInitial ? 'open' : ''}`} aria-hidden="true">
-                <i className="fa-solid fa-chevron-down"></i>
+                <Glyph name="chevron-down" />
               </span>
             </button>
           )}
@@ -261,7 +263,7 @@ export const CaptionView = memo(function CaptionView({
                 aria-expanded={open}
                 onClick={() => setOpenChoices(open ? null : term.label)}
               >
-                <i className={`fa-solid ${CHIP_ICON[action]}`} aria-hidden="true"></i>
+                <Glyph name={CHIP_ICON[action]} />
                 {term.label}
               </button>
             );
@@ -278,7 +280,7 @@ export const CaptionView = memo(function CaptionView({
               <mark className="prompt-object">{openChoices}</mark>
             </span>
             <button type="button" className="chip-choices-close" onClick={() => setOpenChoices(null)} aria-label="Close the choices">
-              <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+              <Glyph name="xmark" />
             </button>
           </div>
           <div className="chip-choices-list">
@@ -298,7 +300,7 @@ export const CaptionView = memo(function CaptionView({
                     onChip?.(ask, text);
                   }}
                 >
-                  <i className={`fa-solid ${done ? 'fa-check' : CHIP_ICON[action]}`} aria-hidden="true"></i>
+                  <Glyph name={done ? 'check' : CHIP_ICON[action]} />
                   {choice.label}
                 </button>
               );
@@ -395,7 +397,7 @@ export function PinButton({ pinned, onClick }: { pinned: boolean; onClick: () =>
         onClick();
       }}
     >
-      <i className="fa-solid fa-thumbtack" aria-hidden="true"></i>
+      <Glyph name="thumbtack" />
     </button>
   );
 }
@@ -442,7 +444,7 @@ export const SidebarGroup = memo(function SidebarGroup({
         </span>
         <span className="sidebar-count">{group.items.length}</span>
         <span className={`accordion-chevron ${isOpen ? 'open' : ''}`}>
-          <i className="fa-solid fa-chevron-down"></i>
+          <Glyph name="chevron-down" />
         </span>
       </button>
       <AnimatePresence initial={false}>
@@ -467,7 +469,7 @@ export const SidebarGroup = memo(function SidebarGroup({
                     <span className="sidebar-time">{formatClock(item.time)}</span>
                     {(pinTags.get(pinKey(group.prompt, item.text)) ?? []).map((title) => (
                       <span key={title} className="pin-tag" title={`Looks like the pinned response: ${title}`}>
-                        <i className="fa-solid fa-thumbtack" aria-hidden="true"></i>
+                        <Glyph name="thumbtack" />
                         Like: {title}
                       </span>
                     ))}
@@ -518,7 +520,7 @@ export const PinGroup = memo(function PinGroup({
       <button className="accordion-header" onClick={() => onToggle(pin.id)} aria-expanded={isOpen}>
         <span className="sidebar-prompt">
           <span className="prompt-heading" title={pin.text}>
-            <i className="fa-solid fa-thumbtack prompt-kind-icon pin-icon" aria-hidden="true"></i>
+            <Glyph name="thumbtack" className="prompt-kind-icon pin-icon" />
             <span className="prompt-heading-text">
               <span className="prompt-title">{title}</span>
               <span className="prompt-full">{summary}</span>
@@ -529,7 +531,7 @@ export const PinGroup = memo(function PinGroup({
           {matches.length}
         </span>
         <span className={`accordion-chevron ${isOpen ? 'open' : ''}`}>
-          <i className="fa-solid fa-chevron-down"></i>
+          <Glyph name="chevron-down" />
         </span>
       </button>
       <AnimatePresence initial={false}>
