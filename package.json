@@ -1,0 +1,53 @@
+{
+  "name": "vision-llm",
+  "version": "0.3.6",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:https": "next dev -p 3000 --experimental-https --experimental-https-key certs/dev-key.pem --experimental-https-cert certs/dev-cert.pem",
+    "build": "node scripts/package.js patch",
+    "build:patch": "node scripts/package.js patch",
+    "build:minor": "node scripts/package.js minor",
+    "build:major": "node scripts/package.js major",
+    "build:nobump": "node scripts/package.js none",
+    "build:only": "node scripts/build.js none",
+    "package": "node scripts/package.js patch",
+    "package:minor": "node scripts/package.js minor",
+    "package:major": "node scripts/package.js major",
+    "package:nobump": "node scripts/package.js none",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test \"tests/*.test.mjs\"",
+    "pm2:start": "pm2 startOrReload ecosystem.config.js --update-env",
+    "pm2:stop": "pm2 stop vision-llm-v2",
+    "pm2:restart": "pm2 reload ecosystem.config.js --update-env",
+    "pm2:delete": "pm2 delete vision-llm-v2",
+    "pm2:status": "pm2 status",
+    "pm2:logs": "pm2 logs vision-llm-v2",
+    "pm2:save": "pm2 save",
+    "release:patch": "node scripts/build.js patch && npm run pm2:start && pm2 save",
+    "release:minor": "node scripts/build.js minor && npm run pm2:start && pm2 save",
+    "release:major": "node scripts/build.js major && npm run pm2:start && pm2 save"
+  },
+  "dependencies": {
+    "@iconify/react": "^5.2.1",
+    "framer-motion": "^12.27.0",
+    "iconify": "^1.4.0",
+    "lru-cache": "^10.4.3",
+    "motion": "^12.27.0",
+    "next": "^16.4.6",
+    "p-queue": "^8.0.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.3",
+    "tailwindcss": "^4",
+    "typescript": "5.9.3"
+  }
+}
