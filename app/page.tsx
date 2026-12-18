@@ -1,13 +1,18 @@
 'use client';
 
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import type { CSSProperties } from 'react';
 import { AnimatePresence, LazyMotion, domAnimation, m } from 'framer-motion';
 import { AlertTriangleIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/components/Icons';
-import { LRUCache } from 'lru-cache';
+import { Glyph } from '@/components/Glyph';
+import { LruMap } from '@/lib/lruMap';
 import { useVoiceRecognition } from '@/lib/useVoiceRecognition';
-import SettingsModal from '@/components/SettingsModal';
+// Settings is a large dialog that most visits never open: its code loads on first use (or when
+// the browser is idle, see below) instead of delaying the first picture.
+const loadSettingsModal = () => import('@/components/SettingsModal');
+const SettingsModal = dynamic(loadSettingsModal, { ssr: false });
 import { LiveCaptionCard, PinGroup, SidebarGroup } from '@/components/CaptionHistory';
 import { addMatch, commonTerms, loadPins, matchPins, pinContextDocs, pinKey, pinTitle, removePin, replacePinText, savePins, togglePin } from '@/lib/pins';
 import type { Pin, PinMatch } from '@/lib/pins';
@@ -94,7 +99,7 @@ type ChipRequest = { kind: 'ask'; ask: ChipAsk } | { kind: 'elaborate'; ask: Chi
 
 /** After detail is added to a caption, every cached copy of the old caption gives the new one. */
 const replaceCachedAnswer = (
-  cache: LRUCache<string, Answer>,
+  cache: LruMap<string, Answer>,
   lastFingerprint: { current: { hash: string; answer: Answer } | null },
   old: Answer,
   next: Answer
@@ -110,7 +115,7 @@ export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const captionCacheRef = useRef<LRUCache<string, Answer>>(new LRUCache<string, Answer>({ max: CACHE_MAX_ENTRIES }));
+  const captionCacheRef = useRef<LruMap<string, Answer>>(new LruMap<string, Answer>(CACHE_MAX_ENTRIES));
   const lastFingerprintRef = useRef<{ hash: string; answer: Answer } | null>(null);
   /** The answer on the current caption card, for the "add detail" chip action. */
   const lastAnswerRef = useRef<Answer | null>(null);
@@ -137,6 +142,7 @@ export default function Home() {
   const runnerRef = useRef<SequentialRunner | null>(null);
   const runCaptureRef = useRef<() => Promise<RunResult>>(async () => undefined);
   const isResizingRef = useRef(false);
+  const appShellRef = useRef<HTMLDivElement>(null);
   // Detected after mount: evaluating `window` during render makes the server HTML differ
   // from the client's first render, which React reports as a hydration mismatch.
   const [hasSpeechRecognitionSupport, setHasSpeechRecognitionSupport] = useState(false);
@@ -154,6 +160,19 @@ export default function Home() {
   const [isVoiceActive, setIsVoiceActive] = useState(false);
   const [isPausedForGeneration, setIsPausedForGeneration] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  /** Settings stays mounted after its first opening, so it keeps its tab like before. */
+  const [settingsMounted, setSettingsMounted] = useState(false);
+  const openSettings = useCallback(() => {
+    setSettingsMounted(true);
+    setIsSettingsOpen(true);
+  }, []);
+  // Fetch the Settings code once the page is idle, so the first opening has no wait.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2000));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const id = idle(() => void loadSettingsModal());
+    return () => cancel(id);
+  }, []);
   const [permissionsGranted, setPermissionsGranted] = useState(false);
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [isCameraLive, setIsCameraLive] = useState(false);
@@ -884,6 +903,7 @@ export default function Home() {
     const handleMouseUp = () => {
       if (isResizingRef.current) {
         isResizingRef.current = false;
+        appShellRef.current?.classList.remove('is-resizing');
       }
     };
 
@@ -1089,6 +1109,7 @@ export default function Home() {
     <LazyMotion features={domAnimation} strict>
     <ActivityBar />
     <div
+      ref={appShellRef}
       className={`app-shell view-${viewMode} ${isPanelHidden ? 'sidebar-collapsed fullscreen-camera' : ''}`}
       style={
         {
@@ -1199,8 +1220,8 @@ export default function Home() {
 
         <div id="chat-container" className="footer-glass">
           <div id="options-div" className="footer-group" role="group" aria-label="Settings">
-            <button className="action-btn settings-btn" onClick={() => setIsSettingsOpen(true)} title="Settings" aria-label="Settings" data-tour="settings">
-              <i className="fa-solid fa-cog" aria-hidden="true"></i>
+            <button className="action-btn settings-btn" onClick={openSettings} title="Settings" aria-label="Settings" data-tour="settings">
+              <Glyph name="cog" />
             </button>
           </div>
           <span className="footer-divider" aria-hidden="true" />
@@ -1212,7 +1233,7 @@ export default function Home() {
             aria-pressed={isPaused}
             aria-keyshortcuts="Space"
           >
-            <i className={`fa-solid ${isPaused ? 'fa-play' : 'fa-pause'}`} aria-hidden="true"></i>
+            <Glyph name={isPaused ? 'play' : 'pause'} />
             <span className="pause-label">{isPaused ? 'Resume' : 'Pause'}</span>
             <kbd className="pause-key" aria-hidden="true">Space</kbd>
           </button>
@@ -1237,11 +1258,11 @@ export default function Home() {
               disabled={!permissionsGranted || isLocked || isPaused || !hasSpeechRecognitionSupport}
             >
               {isPausedForGeneration ? (
-                <i className="fa-solid fa-circle-notch fa-spin"></i>
+                <Glyph name="circle-notch" spin />
               ) : isVoiceActive ? (
-                <i className="fa-solid fa-microphone"></i>
+                <Glyph name="microphone" />
               ) : (
-                <i className="fa-solid fa-microphone-slash"></i>
+                <Glyph name="microphone-slash" />
               )}
             </button> */}
           </div>
@@ -1255,11 +1276,8 @@ export default function Home() {
               aria-label={isLocked ? 'Unlock prompt' : 'Lock prompt'}
               aria-pressed={isLocked}
               disabled={!permissionsGranted || (!cameraEnabled && !isLocked)}
-              style={isLocked ? {
-                background: 'linear-gradient(135deg, #28a745, #20c997)'
-              } : undefined}
             >
-              <i className="fa-solid fa-lock"></i>
+              <Glyph name="lock" />
             </button>
             <button
               className="action-btn send-btn"
@@ -1269,7 +1287,7 @@ export default function Home() {
               title={cameraEnabled ? 'Send' : 'The camera is off'}
               aria-label="Send"
             >
-              <i className="fa-solid fa-paper-plane"></i>
+              <Glyph name="paper-plane" />
             </button>
           </div>
         </div>
@@ -1310,7 +1328,14 @@ export default function Home() {
         aria-hidden={isPanelHidden}
       >
         {!isPanelHidden && viewMode !== 'insights' && (
-          <div className="sidebar-resizer" onMouseDown={() => (isResizingRef.current = true)} />
+          <div
+            className="sidebar-resizer"
+            onMouseDown={(event) => {
+              event.preventDefault();
+              isResizingRef.current = true;
+              appShellRef.current?.classList.add('is-resizing');
+            }}
+          />
         )}
         <div className="sidebar-header">
           <h3>{viewMode === 'insights' ? 'History & context' : 'Prompt History'}</h3>
@@ -1352,40 +1377,42 @@ export default function Home() {
         </div>
       </aside>
 
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        language={language}
-        onLanguageChange={changeLanguage}
-        fontScale={fontScale}
-        onFontScaleChange={applyFontScale}
-        useSceneContext={useSceneContext}
-        onUseSceneContextChange={setUseSceneContext}
-        chipAction={chipAction}
-        onChipActionChange={setChipAction}
-        lockIntervalSeconds={lockIntervalSeconds}
-        onLockIntervalChange={changeLockInterval}
-        defaultPrompt={defaultPrompt}
-        onDefaultPromptChange={changeDefaultPrompt}
-        voiceInput={voiceInput}
-        onVoiceInputChange={changeVoiceInput}
-        voiceSupported={hasSpeechRecognitionSupport}
-        readingSeconds={readingSeconds}
-        onReadingSecondsChange={setReadingSeconds}
-        cameraEnabled={cameraEnabled}
-        onCameraEnabledChange={(on) => void changeCameraEnabled(on)}
-        cameras={cameras}
-        cameraDeviceId={cameraDeviceId}
-        onCameraDeviceChange={changeCameraDevice}
-        cameraMirror={cameraMirror}
-        onCameraMirrorChange={setCameraMirror}
-        cameraRotation={cameraRotation}
-        onCameraRotationChange={setCameraRotation}
-        viewMode={viewMode}
-        onViewModeChange={changeViewMode}
-        showTextControls={showTextControls}
-        onShowTextControlsChange={setShowTextControls}
-      />
+      {settingsMounted && (
+        <SettingsModal
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          language={language}
+          onLanguageChange={changeLanguage}
+          fontScale={fontScale}
+          onFontScaleChange={applyFontScale}
+          useSceneContext={useSceneContext}
+          onUseSceneContextChange={setUseSceneContext}
+          chipAction={chipAction}
+          onChipActionChange={setChipAction}
+          lockIntervalSeconds={lockIntervalSeconds}
+          onLockIntervalChange={changeLockInterval}
+          defaultPrompt={defaultPrompt}
+          onDefaultPromptChange={changeDefaultPrompt}
+          voiceInput={voiceInput}
+          onVoiceInputChange={changeVoiceInput}
+          voiceSupported={hasSpeechRecognitionSupport}
+          readingSeconds={readingSeconds}
+          onReadingSecondsChange={setReadingSeconds}
+          cameraEnabled={cameraEnabled}
+          onCameraEnabledChange={(on) => void changeCameraEnabled(on)}
+          cameras={cameras}
+          cameraDeviceId={cameraDeviceId}
+          onCameraDeviceChange={changeCameraDevice}
+          cameraMirror={cameraMirror}
+          onCameraMirrorChange={setCameraMirror}
+          cameraRotation={cameraRotation}
+          onCameraRotationChange={setCameraRotation}
+          viewMode={viewMode}
+          onViewModeChange={changeViewMode}
+          showTextControls={showTextControls}
+          onShowTextControlsChange={setShowTextControls}
+        />
+      )}
 
 
       
