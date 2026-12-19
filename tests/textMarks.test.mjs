@@ -87,3 +87,53 @@ test('markKinds lists the kinds present in priority order', () => {
   assert.deepEqual(markKinds('A phone. Caution. A knife.', VOCAB), ['risky', 'important', 'found']);
   assert.deepEqual(markKinds('A quiet room.', VOCAB), []);
 });
+
+test('a negation carries across a list', () => {
+  assert.deepEqual(marks('No visible hazards, knives, or sharp objects.'), []);
+});
+
+test('everyday phrases with hazard words are not risky', () => {
+  for (const text of [
+    'Blades of grass by the path.',
+    'Pine needles on the ground.',
+    'A blood orange and a blood pressure monitor.',
+    'A toy gun, a water gun, a glue gun and a staple gun.',
+    'A fire truck passes the fire station.',
+    'A burning candle on the table.'
+  ]) {
+    assert.deepEqual(marks(text), [], text);
+  }
+});
+
+test('everyday words are not reminders or important', () => {
+  for (const text of [
+    'I remember seeing this room before.',
+    'The weather today is clear.',
+    'A meeting room with a long table.',
+    'He may 5 times wave.',
+    'Fill it 3/4 full.',
+    'A dog stands at attention.'
+  ]) {
+    assert.deepEqual(marks(text), [], text);
+  }
+  assert.deepEqual(marks('Remember to buy milk on May 5.'), ['reminder:Remember to', 'reminder:May 5']);
+  assert.deepEqual(marks('Due date 12/15/2026.'), ['reminder:Due date', 'reminder:12/15/2026']);
+});
+
+test('dotted times keep both dots', () => {
+  assert.deepEqual(marks('Open at 10 a.m. Closed at 6 pm.'), ['reminder:10 a.m.', 'reminder:6 pm']);
+});
+
+test('kinds limits which marks are made, so found objects keep their mark', () => {
+  assert.deepEqual(
+    markText('An exposed wire by a phone.', ['wire', 'phone'], { kinds: ['found'] })
+      .filter((segment) => segment.kind)
+      .map((segment) => `${segment.kind}:${segment.text}`),
+    ['found:wire', 'found:phone']
+  );
+  assert.deepEqual(markKinds('A knife and a phone.', VOCAB, { kinds: ['found'] }), ['found']);
+});
+
+test('an empty vocabulary entry is ignored', () => {
+  assert.deepEqual(marks('A cup.', ['', 'cup']), ['found:cup']);
+});

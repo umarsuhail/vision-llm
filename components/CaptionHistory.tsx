@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, memo, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, createContext, memo, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { Glyph } from '@/components/Glyph';
 import type { GlyphName } from '@/components/Glyph';
@@ -13,7 +13,7 @@ import { chipAsk, choicesFor } from '@/lib/chipTopics';
 import type { ChipAsk } from '@/lib/chipTopics';
 import type { KeyTerm } from '@/lib/captionText';
 import { liveCaption } from '@/lib/liveCaption';
-import { markKinds, markText } from '@/lib/textMarks';
+import { MARK_KINDS, markKinds, markText } from '@/lib/textMarks';
 import type { MarkKind } from '@/lib/textMarks';
 import type { ChipAction } from '@/lib/settings';
 import { describePrompt, highlightTerms } from '@/lib/promptTitle';
@@ -54,9 +54,17 @@ const MARK_LABEL: Record<MarkKind, string> = {
   found: 'Found'
 };
 
+/**
+ * Settings → Colour highlights. On: all four kinds. Off: known objects only, as before colour marks.
+ * A context, so every caption list follows the setting without passing it through each one.
+ */
+export const ColourMarksContext = createContext(true);
+const ALL_KINDS: readonly MarkKind[] = MARK_KINDS;
+const FOUND_ONLY: readonly MarkKind[] = ['found'];
+
 /** Marks risky, reminder, important and found words in colour; the label is also in the tooltip. */
-const renderMarks = (text: string): ReactNode =>
-  markText(text, VOCABULARY).map((segment, index) =>
+const renderMarks = (text: string, kinds: readonly MarkKind[]): ReactNode =>
+  markText(text, VOCABULARY, { kinds }).map((segment, index) =>
     segment.kind ? (
       <span key={`${segment.kind}-${index}`} className={MARK_CLASS[segment.kind]} title={MARK_LABEL[segment.kind]}>
         {segment.text}
@@ -154,11 +162,18 @@ export const CaptionView = memo(function CaptionView({
     () => (showChips && !parsed.unusable ? extractKeyTerms(parsed.answer, VOCABULARY) : []),
     [parsed.answer, parsed.unusable, showChips]
   );
-  // The colour key, on the current response only, for the kinds this answer uses.
-  const legend = useMemo(
-    () => (showChips && !parsed.unusable ? markKinds(parsed.answer, VOCABULARY) : []),
-    [parsed.answer, parsed.unusable, showChips]
-  );
+  const markKindsShown = useContext(ColourMarksContext) ? ALL_KINDS : FOUND_ONLY;
+  // The colour key, on the current response only, for the kinds its shown sentences use. None when
+  // the setting is off, or when the prompt's object emphasis replaces the colour marks.
+  const legend = useMemo(() => {
+    if (!showChips || parsed.unusable || emphasisPattern || markKindsShown === FOUND_ONLY) return [];
+    const present = new Set(
+      [...sentences, ...details.flatMap((detail) => detail.sentences)].flatMap((sentence) =>
+        markKinds(sentence, VOCABULARY)
+      )
+    );
+    return MARK_KINDS.filter((kind) => present.has(kind));
+  }, [showChips, parsed.unusable, emphasisPattern, markKindsShown, sentences, details]);
   const action = onChip && chipAction !== 'highlight' ? chipAction : null;
   /** The chip whose related choices are open (ask and add-detail actions). */
   const [openChoices, setOpenChoices] = useState<string | null>(null);
@@ -195,7 +210,7 @@ export const CaptionView = memo(function CaptionView({
               ? wrapMatches(sentence, activeRegex, 'term-focus')
               : emphasisPattern
                 ? wrapMatches(sentence, emphasisPattern, 'object-emphasis')
-                : renderMarks(sentence)}
+                : renderMarks(sentence, markKindsShown)}
           </span>
         </Fragment>
       );

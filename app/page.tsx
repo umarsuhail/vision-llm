@@ -13,7 +13,7 @@ import { useVoiceRecognition } from '@/lib/useVoiceRecognition';
 // the browser is idle, see below) instead of delaying the first picture.
 const loadSettingsModal = () => import('@/components/SettingsModal');
 const SettingsModal = dynamic(loadSettingsModal, { ssr: false });
-import { LiveCaptionCard, PinGroup, SidebarGroup } from '@/components/CaptionHistory';
+import { ColourMarksContext, LiveCaptionCard, PinGroup, SidebarGroup } from '@/components/CaptionHistory';
 import { addMatch, commonTerms, loadPins, matchPins, pinContextDocs, pinKey, pinTitle, removePin, replacePinText, savePins, togglePin } from '@/lib/pins';
 import type { Pin, PinMatch } from '@/lib/pins';
 import { parseResponse } from '@/lib/captionText';
@@ -1112,10 +1112,11 @@ export default function Home() {
 
   return (
     <LazyMotion features={domAnimation} strict>
+    <ColourMarksContext.Provider value={colourMarks}>
     <ActivityBar />
     <div
       ref={appShellRef}
-      className={`app-shell view-${viewMode} ${isPanelHidden ? 'sidebar-collapsed fullscreen-camera' : ''} ${colourMarks ? '' : 'no-colour-marks'}`}
+      className={`app-shell view-${viewMode} ${isPanelHidden ? 'sidebar-collapsed fullscreen-camera' : ''}`}
       style={
         {
           '--ui-font-scale': fontScale,
@@ -1424,6 +1425,7 @@ export default function Home() {
 
       
     </div>
+    </ColourMarksContext.Provider>
     </LazyMotion>
   );
 }

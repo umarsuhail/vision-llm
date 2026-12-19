@@ -220,15 +220,6 @@ body {
   border-color: rgba(168, 85, 247, 0.5);
 }
 
-/* Settings → Colour highlights off: plain text again, known objects stay amber. */
-.no-colour-marks .text-mark {
-  padding: 0;
-  color: inherit;
-  background: none;
-  border-color: transparent;
-  font-weight: inherit;
-}
-
 .caption-legend {
   display: flex;
   flex-wrap: wrap;
@@ -238,10 +229,6 @@ body {
   list-style: none;
   font-size: calc(11px * var(--ui-font-scale));
   color: rgba(248, 250, 252, 0.7);
-}
-
-.no-colour-marks .caption-legend {
-  display: none;
 }
 
 .legend-item {

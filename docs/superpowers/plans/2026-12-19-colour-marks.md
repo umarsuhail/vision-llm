@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Mark risky, reminder, important and found words in captions in four colours.
-**Architecture:** A pure rule module (`lib/textMarks.ts`) splits text into marked segments; `CaptionView` renders them and a legend; a setting adds a class on the app shell that turns the three new colours off.
+**Architecture:** A pure rule module (`lib/textMarks.ts`) splits text into marked segments; `CaptionView` renders them and a legend; a setting (via a React context) limits marks to known objects when off.
 **Tech Stack:** TypeScript, React 19, Next.js 16, node:test.
 **Spec:** docs/superpowers/specs/2026-12-19-colour-marks-design.md
 
@@ -35,5 +35,5 @@
 ### Task 3: UI
 **Files:** Modify `components/CaptionHistory.tsx`, `app/page.tsx`, `components/SettingsModal.tsx`, `app/globals.css`, `RELEASE_NOTES.md`
 - CaptionView renders `markText` segments (found keeps `highlight-object`; others `text-mark mark-<kind>`), legend `caption-legend` on the current answer only.
-- page: state + load/save + `no-colour-marks` class on `.app-shell` when off; Settings switch "Colour highlights" in the Answers card.
+- page: state + load/save + `ColourMarksContext` provider (off = found only, no legend); Settings switch "Colour highlights" in the Answers card.
 - Verify: `npm test`; commit.
