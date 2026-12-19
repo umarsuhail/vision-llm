@@ -17,6 +17,8 @@ export type AppSettings = {
   /** Adds relevant earlier captions to questions (retrieval-augmented prompts). */
   useSceneContext: boolean;
   chipAction: ChipAction;
+  /** Colours risky, reminder and important words in captions (lib/textMarks.ts). Off: known objects only. */
+  colourMarks: boolean;
   /**
    * Lock mode: 0 = automatic, a new picture whenever the scene changes or something moves (see
    * lib/motion.ts), and none while it stays still. Otherwise the seconds to wait after each answer
@@ -70,6 +72,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showTextControls: true,
   useSceneContext: true,
   chipAction: 'highlight',
+  colourMarks: true,
   lockIntervalSeconds: 0,
   defaultPrompt: BUILT_IN_DEFAULT_PROMPT,
   voiceInput: false,
@@ -114,6 +117,7 @@ export const parseSettings = (raw: string | null): AppSettings => {
         : CHIP_ACTIONS.includes(value.chipAction as ChipAction)
           ? (value.chipAction as ChipAction)
           : DEFAULT_SETTINGS.chipAction,
+    colourMarks: typeof value.colourMarks === 'boolean' ? value.colourMarks : DEFAULT_SETTINGS.colourMarks,
     defaultPrompt: cleanDefaultPrompt(value.defaultPrompt),
     voiceInput: typeof value.voiceInput === 'boolean' ? value.voiceInput : DEFAULT_SETTINGS.voiceInput,
     readingSeconds:

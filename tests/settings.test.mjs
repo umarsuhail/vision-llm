@@ -11,7 +11,7 @@ test('parseSettings returns defaults for missing or corrupt storage', () => {
 test('parseSettings keeps valid values and replaces invalid ones field by field', () => {
   assert.deepEqual(
     parseSettings(JSON.stringify({ viewMode: 'insights', showTextControls: false, useSceneContext: 'yes', fontScale: 9 })),
-    { viewMode: 'insights', showTextControls: false, useSceneContext: true, chipAction: 'highlight', lockIntervalSeconds: 0, defaultPrompt: DEFAULT_SETTINGS.defaultPrompt, voiceInput: false, readingSeconds: -1, cameraEnabled: true, cameraDeviceId: '', cameraMirror: true, cameraRotation: 0, fontScale: 1 }
+    { viewMode: 'insights', showTextControls: false, useSceneContext: true, chipAction: 'highlight', colourMarks: true, lockIntervalSeconds: 0, defaultPrompt: DEFAULT_SETTINGS.defaultPrompt, voiceInput: false, readingSeconds: -1, cameraEnabled: true, cameraDeviceId: '', cameraMirror: true, cameraRotation: 0, fontScale: 1 }
   );
   assert.equal(parseSettings(JSON.stringify({ viewMode: 'fullscreen' })).viewMode, 'standard');
   assert.equal(parseSettings(JSON.stringify({ fontScale: 1.2 })).fontScale, 1.2);
@@ -85,4 +85,10 @@ test('camera settings keep valid values and drop broken ones', () => {
   assert.deepEqual([s.cameraEnabled, s.cameraDeviceId, s.cameraMirror, s.cameraRotation], [false, 'abc123', false, 270]);
   const bad = parseSettings(JSON.stringify({ cameraEnabled: 'no', cameraDeviceId: 42, cameraMirror: 1, cameraRotation: 45 }));
   assert.deepEqual([bad.cameraEnabled, bad.cameraDeviceId, bad.cameraMirror, bad.cameraRotation], [true, '', true, 0]);
+});
+
+test('colour marks are on by default and can be switched off', () => {
+  assert.equal(DEFAULT_SETTINGS.colourMarks, true);
+  assert.equal(parseSettings(JSON.stringify({ colourMarks: false })).colourMarks, false);
+  assert.equal(parseSettings(JSON.stringify({ colourMarks: 'no' })).colourMarks, true);
 });
