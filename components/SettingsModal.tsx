@@ -19,6 +19,9 @@ interface SettingsModalProps {
   onUseSceneContextChange: (value: boolean) => void;
   chipAction: ChipAction;
   onChipActionChange: (value: ChipAction) => void;
+  /** Colour risky, reminder and important words in captions. */
+  colourMarks: boolean;
+  onColourMarksChange: (on: boolean) => void;
   lockIntervalSeconds: number;
   onLockIntervalChange: (seconds: number) => void;
   defaultPrompt: string;
@@ -331,6 +334,8 @@ export default function SettingsModal({
   onUseSceneContextChange,
   chipAction,
   onChipActionChange,
+  colourMarks,
+  onColourMarksChange,
   lockIntervalSeconds,
   onLockIntervalChange,
   defaultPrompt,
@@ -628,6 +633,12 @@ export default function SettingsModal({
                       </div>
                       <p className="setting-hint">{chip.description}</p>
                     </div>
+                    <Switch
+                      label="Colour highlights"
+                      description="Risky words in red, reminders in blue, important ones in purple. Known objects stay amber."
+                      checked={colourMarks}
+                      onChange={onColourMarksChange}
+                    />
                     <Switch
                       label="Use earlier captions as context"
                       description="Questions also get your pins and matching answers from the last 30 minutes."

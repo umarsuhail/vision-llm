@@ -4,6 +4,17 @@ Changes are described here. Commit messages, branch names and pull request title
 
 ## Unreleased
 
+### Colour highlights in captions
+
+Captions now mark what matters in colour, so a long answer can be read at a glance. The marks come from built-in word lists that run in the browser as the answer arrives: free, with no extra model, download or server call (`lib/textMarks.ts`, with tests).
+
+- **Risky (red):** hazards such as a knife, fire, smoke, broken glass, a wet floor or exposed wires. A hazard the caption says is absent ("nothing dangerous", "no sharp edges") is not marked.
+- **Reminder (blue):** times, dates and things to do later, such as "3:30 PM", "December 15", "tomorrow", "deadline" or "don't forget".
+- **Important (purple):** warnings and signs, such as "caution", "urgent", "do not enter" or an emergency exit sign.
+- **Found (amber):** known objects, marked as before.
+
+Where two marks overlap, risky wins, then reminder, then important. A small colour key under the current answer names the colours it uses, and hovering a mark shows its kind. Settings → Answers → **Colour highlights** turns the three new colours off (on by default); known objects stay amber either way. Tapping a chip, or a prompt about one object, still highlights just that object as before.
+
 Faster first load and smoother screens. Nothing about how features work has changed.
 
 ### Faster

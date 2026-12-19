@@ -194,6 +194,73 @@ body {
   box-shadow: none;
 }
 
+/* Colour marks in captions (lib/textMarks.ts): risky, reminder, important. Found is .highlight-object. */
+.text-mark {
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.mark-risky {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.mark-reminder {
+  color: #bfdbfe;
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.mark-important {
+  color: #e9d5ff;
+  background: rgba(168, 85, 247, 0.22);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+/* Settings → Colour highlights off: plain text again, known objects stay amber. */
+.no-colour-marks .text-mark {
+  padding: 0;
+  color: inherit;
+  background: none;
+  border-color: transparent;
+  font-weight: inherit;
+}
+
+.caption-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(11px * var(--ui-font-scale));
+  color: rgba(248, 250, 252, 0.7);
+}
+
+.no-colour-marks .caption-legend {
+  display: none;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.legend-risky .legend-dot { background: #f87171; }
+.legend-reminder .legend-dot { background: #60a5fa; }
+.legend-important .legend-dot { background: #c084fc; }
+.legend-found .legend-dot { background: #fbbf24; }
+
 .caption-note {
   margin-top: 10px;
   font-size: calc(12px * var(--ui-font-scale));
