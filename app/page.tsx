@@ -13,7 +13,7 @@ import { useVoiceRecognition } from '@/lib/useVoiceRecognition';
 // the browser is idle, see below) instead of delaying the first picture.
 const loadSettingsModal = () => import('@/components/SettingsModal');
 const SettingsModal = dynamic(loadSettingsModal, { ssr: false });
-import { LiveCaptionCard, PinGroup, SidebarGroup } from '@/components/CaptionHistory';
+import { ColourMarksContext, LiveCaptionCard, PinGroup, SidebarGroup } from '@/components/CaptionHistory';
 import { addMatch, commonTerms, loadPins, matchPins, pinContextDocs, pinKey, pinTitle, removePin, replacePinText, savePins, togglePin } from '@/lib/pins';
 import type { Pin, PinMatch } from '@/lib/pins';
 import { parseResponse } from '@/lib/captionText';
@@ -195,6 +195,8 @@ export default function Home() {
   const [useSceneContext, setUseSceneContext] = useState(DEFAULT_SETTINGS.useSceneContext);
   const useSceneContextRef = useRef(DEFAULT_SETTINGS.useSceneContext);
   const [chipAction, setChipAction] = useState<ChipAction>(DEFAULT_SETTINGS.chipAction);
+  /** Settings → Answers: colour risky, reminder and important words in captions. */
+  const [colourMarks, setColourMarks] = useState(DEFAULT_SETTINGS.colourMarks);
   const [lockIntervalSeconds, setLockIntervalSeconds] = useState(DEFAULT_SETTINGS.lockIntervalSeconds);
   /** Used whenever the prompt box is empty; set in Settings. */
   const [defaultPrompt, setDefaultPrompt] = useState(DEFAULT_SETTINGS.defaultPrompt);
@@ -237,6 +239,7 @@ export default function Home() {
     setShowTextControls(saved.showTextControls);
     setUseSceneContext(saved.useSceneContext);
     setChipAction(saved.chipAction);
+    setColourMarks(saved.colourMarks);
     setLockIntervalSeconds(saved.lockIntervalSeconds);
     setDefaultPrompt(saved.defaultPrompt);
     setVoiceInput(saved.voiceInput);
@@ -265,6 +268,7 @@ export default function Home() {
       showTextControls,
       useSceneContext,
       chipAction,
+      colourMarks,
       lockIntervalSeconds,
       defaultPrompt,
       voiceInput,
@@ -281,6 +285,7 @@ export default function Home() {
     showTextControls,
     useSceneContext,
     chipAction,
+    colourMarks,
     lockIntervalSeconds,
     defaultPrompt,
     voiceInput,
@@ -1107,6 +1112,7 @@ export default function Home() {
 
   return (
     <LazyMotion features={domAnimation} strict>
+    <ColourMarksContext.Provider value={colourMarks}>
     <ActivityBar />
     <div
       ref={appShellRef}
@@ -1389,6 +1395,8 @@ export default function Home() {
           onUseSceneContextChange={setUseSceneContext}
           chipAction={chipAction}
           onChipActionChange={setChipAction}
+          colourMarks={colourMarks}
+          onColourMarksChange={setColourMarks}
           lockIntervalSeconds={lockIntervalSeconds}
           onLockIntervalChange={changeLockInterval}
           defaultPrompt={defaultPrompt}
@@ -1417,6 +1425,7 @@ export default function Home() {
 
       
     </div>
+    </ColourMarksContext.Provider>
     </LazyMotion>
   );
 }
